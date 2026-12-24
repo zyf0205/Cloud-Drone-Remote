@@ -4,6 +4,8 @@ STM32F103C8T6 + FreeRTOS V9.0.0 的四轴遥控器端（发送端）。100 Hz �
 
 配套飞控：[Cloud-Drone](../Cloud-Drone)
 
+**验证状态**　FreeRTOS 版已编译并完成主机回归，已上板验证低油门发射和飞控接收，四轴行程及带载表现待检。在本工程根目录使用 PowerShell 执行 `./tests/run.ps1`，需要 GCC。测试覆盖摇杆映射、微调读取失败、滤波和 32 字节协议帧。
+
 ## 运行架构
 
 ```text
@@ -58,7 +60,7 @@ Task_Buzzer（Prio 1）→ 队列阻塞，按键音与故障报警统一输出
 | 按键确认 | 短鸣 40 ms |
 | 微调到限位 | 双短促 30 + 40 + 30 ms |
 | NRF 故障（禁止起飞） | 每秒长鸣（响 400 ms / 停 600 ms），同时停止发送 |
-| EEPROM 故障（仍可飞行） | 每秒两短鸣（100 / 100 / 100 / 700 ms），微调归零并禁止写入 |
+| EEPROM 故障（仍可飞行） | 每秒两短鸣（100 / 100 / 100 / 700 ms），启动读取失败时两轴归零，运行中写失败时停写并保留当前内存值 |
 | 栈溢出 / 堆耗尽 | 立即关中断长鸣 |
 
 ## 无线帧
@@ -84,7 +86,7 @@ UV4.exe -j0 -b "remote.uvprojx" -o "build\logs\build.log"
 - `-b` 增量编译，`-r` 全量重编，`-j0` 不弹 IDE 窗口
 - 成功标志：日志末尾 `0 Error(s), 0 Warning(s)`
 - 产物：`build/keil/remote.hex`
-- 当前占用：ROM 16.4 KB / RAM 10.1 KB（含 8 KB FreeRTOS 堆）
+- 实际大小见编译日志的 `Program Size`，FreeRTOS 堆为 8 KiB。
 
 ## 调试观测
 
@@ -95,6 +97,7 @@ UV4.exe -j0 -b "remote.uvprojx" -o "build\logs\build.log"
 | `g_boot_fault` | bit0 = NRF 故障，bit1 = EEPROM 故障 |
 | `g_stack_hwm` | 5 个任务的剩余栈高水位（字），越接近 0 越危险 |
 | `Remote` | 当前 8 通道实时值 |
+| `g_tx_ok` / `g_tx_errors` / `g_tx_recoveries` | 本机发射完成、失败及重新配置次数，接收结果需查看飞控端 `g_sys_health.rc_frames` |
 
 ## 文档
 
