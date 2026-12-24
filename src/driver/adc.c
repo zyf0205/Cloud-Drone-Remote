@@ -9,6 +9,7 @@
  *   ADC1 连续扫描 4 通道，DMA1_Channel1 循环将转换结果写入
  *   ADC_ConvertedValue[4]，CPU 无需轮询等待转换完成。
  ******************************************************************/
+#include "stm32f10x.h"
 #include "adc.h"
 
 #define ADC1_DR_Address ((u32)0x40012400 + 0x4c)

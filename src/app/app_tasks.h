@@ -35,7 +35,7 @@
 #define TASK_STACK_BUZZER  128u /* 512B */
 
 /* ---------------- 任务运行周期（ms） ---------------- */
-#define TASK_PERIOD_RC_TX_MS   10u  /* 100Hz 无线发包（与飞控端 10ms 轮询严格匹配） */
+#define TASK_PERIOD_RC_TX_MS   10u  /* 100Hz 无线发包，两端时钟独立 */
 #define TASK_PERIOD_INPUT_MS   20u  /* 50Hz 按键扫描与 20ms 消抖节拍 */
 #define TASK_PERIOD_MONITOR_MS 500u /* 2Hz 看门狗心跳汇总周期（IWDG 超时约 2.56s） */
 

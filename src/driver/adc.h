@@ -4,7 +4,7 @@
 #ifndef _ADC_DMA_CONFIG_H
 #define _ADC_DMA_CONFIG_H
 
-#include "stm32f10x.h"
+#include <stdint.h>
 
 /* ADC DMA 缓冲通道索引（与硬件引脚 PA0~PA3 一一对应） */
 #define ADC_CH_YAW   0u /* PA0 -> ADC1_IN0 */
@@ -14,7 +14,7 @@
 #define ADC_CH_COUNT 4u
 
 /* DMA 循环刷新的 12 位原始采样值（0~4095） */
-extern __IO uint16_t ADC_ConvertedValue[ADC_CH_COUNT];
+extern volatile uint16_t ADC_ConvertedValue[ADC_CH_COUNT];
 
 extern void ADC1_GPIO_Config(void);
 extern void ADC1_Mode_Config(void);

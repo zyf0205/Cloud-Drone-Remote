@@ -11,7 +11,6 @@
 volatile uint32_t SysTick_count = 0u;
 volatile uint8_t g_boot_fault   = 0u;
 
-#define EEPROM_INIT_RETRY_MAX 20u /* EEPROM 上电自检最多重试次数 */
 #define BOOT_BEEP_MS          200u
 
 /* 配置系统时钟为内部 HSI PLL 48MHz 并使能基础总线外设时钟 */
@@ -52,14 +51,11 @@ void RCC_Configuration(void)
  *   1. 蜂鸣器上电短鸣 200ms；
  *   2. 软件 I2C 初始化；
  *   3. NRF24L01+ 初始化与在位检测（带 20 次重试上界，失败置 FAULT_NRF）；
- *   4. AT24C02 EEPROM 自检（带 20 次重试上界，失败置 FAULT_EEPROM）；
- *   5. ADC1 + DMA1 4 通道循环采集启动；
- *   6. 遥控状态中心（加载合法微调值）与 8 路按键初始化。
+ *   4. ADC1 + DMA1 4 通道循环采集启动；
+ *   5. 遥控状态中心（加载合法微调值）与 8 路按键初始化。
  */
 void ALL_Init(void)
 {
-    uint8_t retry;
-
     /* 1. 蜂鸣器初始化并输出 200ms 上电提示音 */
     Buzzer_Init();
     Buzzer_On();
@@ -75,23 +71,10 @@ void ALL_Init(void)
         g_boot_fault |= FAULT_NRF;
     }
 
-    /* 4. AT24C02 EEPROM 自检（失败不卡死，置故障位交由 Task_Buzzer 报警）
-     * 循环写法保证“最后一次恰好成功”时不会被误判为故障。 */
-    retry = EEPROM_INIT_RETRY_MAX;
-    while (retry > 0u)
-    {
-        if (test_AT24C02() == 0u) break;
-        retry--;
-    }
-    if (retry == 0u)
-    {
-        g_boot_fault |= FAULT_EEPROM;
-    }
-
-    /* 5. 4 路摇杆 ADC + DMA 后台循环采集 */
+    /* 4. 4 路摇杆 ADC + DMA 后台循环采集 */
     ADC1_GPIO_Config();
     ADC1_Mode_Config();
 
-    /* 6. 加载已存微调（带合法性校验）并初始化 8 路按键 */
+    /* 5. 加载已存微调（带合法性校验）并初始化 8 路按键 */
     RC_INIT();
 }

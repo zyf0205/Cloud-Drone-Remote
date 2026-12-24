@@ -214,12 +214,6 @@ int8_t IIC_Write_Bytes(uint8_t addr, uint8_t reg, const uint8_t *data, uint8_t l
     return I2C_OK;
 }
 
-/* 向设备指定寄存器写入 1 字节 */
-int8_t IIC_Write_One_Byte(uint8_t addr, uint8_t reg, uint8_t data)
-{
-    return IIC_Write_Bytes(addr, reg, &data, 1u);
-}
-
 /* 从设备指定寄存器连续读取定长字节 */
 int8_t IIC_read_Bytes(uint8_t addr, uint8_t reg, uint8_t *data, uint8_t len)
 {

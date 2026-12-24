@@ -2,18 +2,15 @@
  * AT24C02 EEPROM 板级驱动实现（软件 I2C，PB6/PB7，器件地址 0xA0）
  *
  * RTOS 使用约定：
- *  - 上电阶段（调度器未启动）：调用 test_AT24C02() 与 EEPROM_ReadI16()。
+ *  - 上电阶段（调度器未启动）：调用 EEPROM_ReadI16()。
  *  - 运行阶段（调度器已启动）：仅由 Task_Storage 独占调用 EEPROM_WriteI16Raw()
  *    与 EEPROM_ReadI16()，写后等待使用 vTaskDelay(pdMS_TO_TICKS(EEPROM_WRITE_WAIT_MS))
  *    让出 CPU，彻底避免忙等延时阻塞无线发包与低功耗睡眠。
  ******************************************************************/
 #include "eeprom.h"
-#include "delay.h"
 #include "i2c.h"
 
 #define AT24C02_ADDR      0xA0u /* AT24C02 器件写地址 */
-#define AT24C02_TEST_ADDR 0x55u /* 自检专用地址（避开微调区 0x00~0x07） */
-#define AT24C02_TEST_VAL  0xAAu
 #define EEPROM_OK         0u
 #define EEPROM_ERR        1u
 
@@ -40,20 +37,4 @@ uint8_t EEPROM_WriteI16Raw(uint8_t addr, int16_t val)
     buf[1] = (uint8_t)((raw >> 8) & 0xFFu);
 
     return (IIC_Write_Bytes(AT24C02_ADDR, addr, buf, 2u) == 0) ? EEPROM_OK : EEPROM_ERR;
-}
-
-/* 上电自检：向测试地址写 0xAA 等待写周期后读回比对（返回 0=正常，1=异常） */
-uint8_t test_AT24C02(void)
-{
-    uint8_t readback = 0u;
-
-    if (IIC_Write_One_Byte(AT24C02_ADDR, AT24C02_TEST_ADDR, AT24C02_TEST_VAL) != 0)
-        return EEPROM_ERR;
-
-    delay_ms(20u); /* 上电阶段尚未启动调度器，使用 TIM3 精确毫秒延时 */
-
-    if (IIC_read_Bytes(AT24C02_ADDR, AT24C02_TEST_ADDR, &readback, 1u) != 0)
-        return EEPROM_ERR;
-
-    return (readback == AT24C02_TEST_VAL) ? EEPROM_OK : EEPROM_ERR;
 }

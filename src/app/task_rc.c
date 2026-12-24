@@ -6,7 +6,7 @@
  * 每 10ms（100Hz）串行执行纯硬实时主链路：
  *   1. 读取 ADC1+DMA 后台循环刷新的 4 路摇杆快照；
  *   2. 合并微调与 AUX 状态 → 一阶低通滤波 → 钳位 [1000,2000] → 组 32B 大端帧；
- *   3. 若 NRF 正常则无线发送；遇到偶发超时自动清 FIFO，连续超时则尝试软恢复，
+ *   3. 若 NRF 正常则无线发送；遇到偶发超时自动清 FIFO，连续失败则尝试软恢复，
  *      若硬件已脱焊/掉电则置位 FAULT_NRF 交由 Task_Buzzer 报警；
  *   4. 向 Task_Monitor 上报心跳位 HEARTBEAT_BIT_RC_TX。
  *
@@ -18,15 +18,20 @@
 #include "remote.h"
 #include "nrf24l01.h"
 
-/* 连续发送超时达到该次数（20 × 10ms = 200ms）后触发 NRF 自检与恢复 */
-#define NRF_CONSEC_TIMEOUT_LIMIT 20u
+/* 连续发送失败达到该次数（20 × 10ms = 200ms）后触发 NRF 自检与恢复 */
+#define NRF_CONSEC_ERROR_LIMIT 20u
+
+/* 单向广播只能统计本机模块的发送结果，无法确认对端收到了多少帧。 */
+volatile uint32_t g_tx_ok;
+volatile uint32_t g_tx_errors;
+volatile uint32_t g_tx_recoveries;
 
 void Task_RC_Tx(void *param)
 {
     TickType_t last_wake = xTaskGetTickCount();
     uint16_t adc_snap[ADC_CH_COUNT];
     uint8_t tx_frame[RC_FRAME_LEN];
-    uint8_t timeout_cnt = 0u;
+    uint8_t error_cnt = 0u;
 
     (void)param;
 
@@ -44,16 +49,19 @@ void Task_RC_Tx(void *param)
             u8 tx_ret = NRF24L01_TxPacket(tx_frame);
             if (tx_ret == TX_OK)
             {
-                timeout_cnt = 0u;
+                g_tx_ok++;
+                error_cnt = 0u;
             }
-            else if (tx_ret == NRF_TX_TIMEOUT)
+            else
             {
-                timeout_cnt++;
-                if (timeout_cnt >= NRF_CONSEC_TIMEOUT_LIMIT)
+                g_tx_errors++;
+                error_cnt++;
+                if (error_cnt >= NRF_CONSEC_ERROR_LIMIT)
                 {
-                    timeout_cnt = 0u;
+                    error_cnt = 0u;
                     if (NRF24L01_Check() == 0u)
                     {
+                        g_tx_recoveries++;
                         TX_Mode(); /* 模块仍在位，重新下发 TX 配置尝试自愈 */
                     }
                     else

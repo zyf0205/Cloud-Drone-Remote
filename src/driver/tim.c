@@ -34,6 +34,7 @@ void TIM3_Config(void)
     TIM_TimeBaseStructure.TIM_Prescaler     = TIM3_PRESCALER_1MHZ;
     TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;
     TIM_TimeBaseStructure.TIM_CounterMode   = TIM_CounterMode_Up;
+    TIM_TimeBaseStructure.TIM_RepetitionCounter = 0u;
     TIM_TimeBaseInit(TIM3, &TIM_TimeBaseStructure);
 
     TIM_ClearFlag(TIM3, TIM_FLAG_Update);

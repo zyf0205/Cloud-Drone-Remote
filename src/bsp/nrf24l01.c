@@ -5,7 +5,7 @@
  *   控制脚：CE = PA11，CSN = PB12，IRQ = PA8（低电平有效）
  *   软件SPI：PB13 = SCK，PB14 = MISO，PB15 = MOSI
  *
- * 与飞控端对接参数（必须两端严格一致，详见 docs/02_遥控协议说明.md）：
+ * 与飞控端对接参数（必须两端严格一致，详见 docs/01_硬件与引脚.md）：
  *   RF_CH = 1、地址 {0xE1,0xE2,0xE3,0xE4,0xE5}、32B 载荷、无 ACK、1Mbps / 0dBm
  *
  * 所有权说明：
@@ -15,7 +15,7 @@
 #include "spi.h"
 #include "delay.h"
 
-/* 等待单帧发送完成（IRQ 拉低）的软件超时上限（1Mbps 发 32B 实测 < 0.6ms） */
+/* 等待单帧发送完成（IRQ 拉低）的软件超时上限 */
 #define NRF_TX_TIMEOUT_MS 5u
 /* 上电在位检测重试次数与间隔（20 × 50ms = 1s 窗口，兼容电源爬坡较慢的模块） */
 #define NRF_INIT_RETRY_MAX   20u
@@ -176,6 +176,7 @@ u8 NRF24L01_TxPacket(const u8 *txbuf)
         }
     }
 
+    Clr_NRF24L01_CE;
     state = NRF24L01_Read_Reg(STATUS);
     NRF24L01_Write_Reg(SPI_WRITE_REG + STATUS, state); /* 清除 TX_DS / MAX_RT */
 

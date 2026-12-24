@@ -19,8 +19,8 @@ typedef struct
     uint16_t pitch; /* 俯仰通道 */
     uint16_t thr;   /* 油门通道（缩放系数 0.20，配合飞控定高死区） */
     uint16_t yaw;   /* 偏航通道 */
-    uint16_t AUX1;  /* 定高开关（1000 关 / 2000 开） */
-    uint16_t AUX2;  /* 光流定点开关（1000 关 / 2000 开） */
+    uint16_t AUX1;  /* 模式循环（边沿触发） */
+    uint16_t AUX2;  /* 预留 */
     uint16_t AUX3;  /* 陀螺仪校准触发（飞控端在未解锁+最低油门时响应） */
     uint16_t AUX4;  /* 预留辅助通道 */
 } _st_Remote;

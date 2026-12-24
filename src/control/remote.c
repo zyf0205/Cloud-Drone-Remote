@@ -11,6 +11,7 @@
 #include "task.h"
 #include "remote.h"
 #include "eeprom.h"
+#include "delay.h"
 #include "key.h"
 
 /* 全局最新通道值（保留原符号名，方便调试观测） */
@@ -28,21 +29,25 @@ static rc_lpf_t s_lpf_pitch;
 static rc_lpf_t s_lpf_thr;
 static rc_lpf_t s_lpf_yaw;
 
-/* 从 EEPROM 安全加载一个微调值（I2C 异常或数据越界均安全归零） */
-static int16_t rc_load_trim_axis(uint8_t eeprom_addr)
+/* 上电只读，不再每次重启都擦写测试地址。任一轴通信失败时整组重试。 */
+static void load_trim(void)
 {
-    int16_t val = 0;
+    uint8_t attempt;
+    int16_t roll, pitch;
 
-    if (EEPROM_ReadI16(eeprom_addr, &val) != 0u)
+    for (attempt = 0; attempt < 3u; attempt++)
     {
-        g_boot_fault |= FAULT_EEPROM;
-        return 0;
+        if (EEPROM_ReadI16(ROLL_ADDR_OFFSET, &roll) == 0u &&
+            EEPROM_ReadI16(PITCH_ADDR_OFFSET, &pitch) == 0u)
+        {
+            s_trim.roll = RC_TrimIsValid(roll) ? roll : 0;
+            s_trim.pitch = RC_TrimIsValid(pitch) ? pitch : 0;
+            return;
+        }
+        delay_ms(EEPROM_WRITE_WAIT_MS);
     }
-
-    if (!RC_TrimIsValid(val))
-        return 0;
-
-    return val;
+    s_trim.roll = s_trim.pitch = 0;
+    g_boot_fault |= FAULT_EEPROM;
 }
 
 /*
@@ -67,17 +72,7 @@ void RC_INIT(void)
     RC_LpfReset(&s_lpf_thr);
     RC_LpfReset(&s_lpf_yaw);
 
-    if (g_boot_fault & FAULT_EEPROM)
-    {
-        s_trim.roll  = 0;
-        s_trim.pitch = 0;
-    }
-    else
-    {
-        s_trim.roll  = rc_load_trim_axis(ROLL_ADDR_OFFSET);
-        s_trim.pitch = rc_load_trim_axis(PITCH_ADDR_OFFSET);
-    }
-
+    load_trim();
     Key_Init();
 }
 
