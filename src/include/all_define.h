@@ -23,10 +23,4 @@
 #include "rc_protocol.h"
 #include "remote.h"
 
-/* 统一函数状态返回码：0 表示成功，1 表示失败 */
-#undef SUCCESS
-#define SUCCESS 0
-#undef FAILED
-#define FAILED 1
-
 #endif /* __ALL_DEFINE_H__ */
