@@ -9,11 +9,11 @@
  *   帧长 32 字节：[0xAA, 0xAF, 0x03, 0x1B] + 8 通道大端(4..19)
  *                 + 保留零(20..30) + 前 31 字节求和校验(31)
  ******************************************************************/
-#ifndef __RC_PROTOCOL_H
-#define __RC_PROTOCOL_H
+#ifndef CLOUD_DRONE_REMOTE_RC_PROTOCOL_H
+#define CLOUD_DRONE_REMOTE_RC_PROTOCOL_H
 
 #include <stdint.h>
-#include "all_data.h"
+#include "remote_types.h"
 
 /* ---------------- 通道量程与映射参数 ---------------- */
 #define RC_CH_MIN       1000u /* 通道输出下限 */
@@ -27,7 +27,7 @@
 #define RC_TRIM_LIMIT   250   /* 微调合法上下界 [-250, +250] */
 
 /* ---------------- 32 字节无线帧格式常量 ---------------- */
-#define RC_FRAME_LEN       32u   /* 固定帧长（与 NRF TX_PLOAD_WIDTH 一致） */
+#define RC_FRAME_LEN       32u   /* 固定帧长（与 NRF24L01 32 字节载荷一致） */
 #define RC_FRAME_HEAD0     0xAAu /* 帧头字节 0 */
 #define RC_FRAME_HEAD1     0xAFu /* 帧头字节 1 */
 #define RC_FRAME_FUNC      0x03u /* 保留/功能字节 2 */
@@ -46,6 +46,6 @@ extern void RC_LpfReset(rc_lpf_t *lpf);
 extern uint16_t RC_StickFilterStep(uint16_t adc_raw, float scale, int16_t trim, rc_lpf_t *lpf);
 extern uint8_t RC_TrimIsValid(int16_t trim);
 extern uint8_t RC_TrimAdjust(int16_t *trim, int16_t delta);
-extern void RC_FramePack(uint8_t frame[RC_FRAME_LEN], const _st_Remote *ch);
+extern void RC_FramePack(uint8_t frame[RC_FRAME_LEN], const RemoteChannels_t *ch);
 
-#endif /* __RC_PROTOCOL_H */
+#endif /* CLOUD_DRONE_REMOTE_RC_PROTOCOL_H */

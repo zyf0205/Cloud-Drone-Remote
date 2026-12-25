@@ -77,7 +77,7 @@ Task_Buzzer（Prio 1）→ 队列阻塞，按键音与故障报警统一输出
 
 ## 编译
 
-Keil MDK-ARM AC5（C89 模式），工程文件 `remote.uvprojx`。
+Keil MDK-ARM AC5（C99 模式），工程文件 `remote.uvprojx`。
 
 ```bash
 UV4.exe -j0 -b "remote.uvprojx" -o "build\logs\build.log"

@@ -7,8 +7,8 @@
  *   左微调 = PA6（Roll -5）    右微调 = PA7（Roll +5）
  *   前微调 = PB0（Pitch -5）   后微调 = PB1（Pitch +5）
  ******************************************************************/
-#ifndef __KEY_H
-#define __KEY_H
+#ifndef CLOUD_DRONE_REMOTE_KEY_H
+#define CLOUD_DRONE_REMOTE_KEY_H
 
 #include <stdint.h>
 
@@ -56,4 +56,4 @@ extern void Key_FsmInit(key_fsm_t *fsm);
 extern key_event_t Key_FsmStep(key_fsm_t *fsm, uint8_t pressed_mask);
 extern key_event_t Key_Scan(void);
 
-#endif /* __KEY_H */
+#endif /* CLOUD_DRONE_REMOTE_KEY_H */

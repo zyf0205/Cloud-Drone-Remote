@@ -6,8 +6,8 @@
  *  - delay_ms() 为忙等延时，仅限调度器启动前的硬件初始化阶段使用；
  *    FreeRTOS 任务内部请务必使用 vTaskDelay() / vTaskDelayUntil()。
  ******************************************************************/
-#ifndef _DELAY_H
-#define _DELAY_H
+#ifndef CLOUD_DRONE_REMOTE_DELAY_H
+#define CLOUD_DRONE_REMOTE_DELAY_H
 
 #include <stdint.h>
 
@@ -15,4 +15,4 @@ extern void cycleCounterInit(void);
 extern uint32_t get_ms_tick(void);
 extern void delay_ms(uint16_t nms);
 
-#endif /* _DELAY_H */
+#endif /* CLOUD_DRONE_REMOTE_DELAY_H */

@@ -15,7 +15,7 @@
 #include "key.h"
 
 /* 全局最新通道值（保留原符号名，方便调试观测） */
-volatile _st_Remote Remote = {
+volatile RemoteChannels_t Remote = {
     RC_CH_MIN, RC_CH_MIN, RC_CH_MIN, RC_CH_MIN,
     RC_CH_MIN, RC_CH_MIN, RC_CH_MIN, RC_CH_MIN
 };
@@ -82,7 +82,7 @@ void RC_INIT(void)
 void RC_UpdateSticksAndBuildFrame(const uint16_t adc_raw[ADC_CH_COUNT], uint8_t tx_frame[RC_FRAME_LEN])
 {
     rc_trim_t trim_snap;
-    _st_Remote ch_snap;
+    RemoteChannels_t ch_snap;
 
     /* 临界区仅拷贝 12 字节快照，耗时 < 2us，几乎不影响中断响应 */
     taskENTER_CRITICAL();

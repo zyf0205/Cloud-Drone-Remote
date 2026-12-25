@@ -7,9 +7,20 @@
  *   调度器启动后仅由 Task_Storage 通过 eeprom.c 独占访问，无总线竞争。
  ******************************************************************/
 #include "i2c.h"
+#include "stm32f10x.h"
 
 #define I2C_OK  0
 #define I2C_ERR 1
+
+#define IIC_GPIO GPIOB
+#define SCL_PIN  GPIO_Pin_6
+#define SDA_PIN  GPIO_Pin_7
+
+#define SCL_H    (GPIOB->BSRR = GPIO_Pin_6)
+#define SCL_L    (GPIOB->BRR = GPIO_Pin_6)
+#define SDA_H    (GPIOB->BSRR = GPIO_Pin_7)
+#define SDA_L    (GPIOB->BRR = GPIO_Pin_7)
+#define SDA_read (GPIOB->IDR & GPIO_Pin_7)
 
 /* 软件时序微延时（适配 48MHz 主频下的标准/快速 I2C 速率） */
 static void I2c_delay(void)
@@ -215,7 +226,7 @@ int8_t IIC_Write_Bytes(uint8_t addr, uint8_t reg, const uint8_t *data, uint8_t l
 }
 
 /* 从设备指定寄存器连续读取定长字节 */
-int8_t IIC_read_Bytes(uint8_t addr, uint8_t reg, uint8_t *data, uint8_t len)
+int8_t IIC_Read_Bytes(uint8_t addr, uint8_t reg, uint8_t *data, uint8_t len)
 {
     if (I2c_BeginReg(addr, reg) == I2C_ERR)
         return I2C_ERR;

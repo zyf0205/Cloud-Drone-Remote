@@ -1,11 +1,14 @@
 /*******************************************************************
  * 蜂鸣器板级驱动实现（PA12）
  *
- * 硬件极性：高电平响（BEEP_ON = BSRR），低电平停（BEEP_OFF = BRR），
+ * 硬件极性：高电平响（BSRR），低电平停（BRR），
  * 与原板级电路驱动方式完全一致。
  ******************************************************************/
+#include "stm32f10x.h"
 #include "buzzer.h"
-#include "sys.h"
+
+#define BUZZER_ON()  (GPIOA->BSRR = GPIO_Pin_12)
+#define BUZZER_OFF() (GPIOA->BRR = GPIO_Pin_12)
 
 void Buzzer_Init(void)
 {
@@ -23,10 +26,10 @@ void Buzzer_Init(void)
 
 void Buzzer_On(void)
 {
-    BEEP_ON;
+    BUZZER_ON();
 }
 
 void Buzzer_Off(void)
 {
-    BEEP_OFF;
+    BUZZER_OFF();
 }

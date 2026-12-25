@@ -2,12 +2,12 @@
  * 软件模拟 SPI 驱动头文件（NRF24L01+ 专用）
  * 引脚：PB13 = SCK，PB14 = MISO，PB15 = MOSI（模式 0：CPOL=0, CPHA=0）
  ******************************************************************/
-#ifndef _SPI_H_
-#define _SPI_H_
+#ifndef CLOUD_DRONE_REMOTE_SPI_H
+#define CLOUD_DRONE_REMOTE_SPI_H
 
-#include "stm32f10x.h"
+#include <stdint.h>
 
 extern void SPI_Config(void);
-extern u8 SPI_RW(u8 dat);
+extern uint8_t SPI_RW(uint8_t dat);
 
-#endif /* _SPI_H_ */
+#endif /* CLOUD_DRONE_REMOTE_SPI_H */

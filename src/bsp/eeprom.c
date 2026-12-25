@@ -19,7 +19,7 @@ uint8_t EEPROM_ReadI16(uint8_t addr, int16_t *out_val)
 {
     uint8_t buf[2] = {0u, 0u};
 
-    if (IIC_read_Bytes(AT24C02_ADDR, addr, buf, 2u) != 0)
+    if (IIC_Read_Bytes(AT24C02_ADDR, addr, buf, 2u) != 0)
         return EEPROM_ERR;
 
     /* 小端还原，与旧版 (uint8_t *)&data 在 Cortex-M3 上的字节序完全一致 */

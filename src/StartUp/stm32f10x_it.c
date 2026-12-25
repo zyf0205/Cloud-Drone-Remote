@@ -23,8 +23,6 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32f10x_it.h"
-#include "sys.h"
-#include "stdio.h"
 
 /** @addtogroup STM32F10x_StdPeriph_Examples
   * @{

@@ -84,7 +84,6 @@ targets:
         - src/core
         - src/StartUp
         - src/Lib/inc
-        - src/Lib/src
         - src/driver
         - src/bsp
         - src/control

@@ -100,7 +100,7 @@ uint8_t RC_TrimAdjust(int16_t *trim, int16_t delta)
  *   [20..30] : 保留字节固定填 0x00
  *   [31]     : 前 31 字节无符号求和低 8 位
  */
-void RC_FramePack(uint8_t frame[RC_FRAME_LEN], const _st_Remote *ch)
+void RC_FramePack(uint8_t frame[RC_FRAME_LEN], const RemoteChannels_t *ch)
 {
     uint8_t i;
     uint16_t sum = 0u;

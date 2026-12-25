@@ -8,7 +8,7 @@
  ******************************************************************/
 #include "FreeRTOS.h"
 #include "task.h"
-#include "sys.h"
+#include "buzzer.h"
 
 /* 任务栈溢出钩子（需 FreeRTOSConfig.h 中 configCHECK_FOR_STACK_OVERFLOW > 0） */
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
@@ -17,7 +17,7 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
     (void)pcTaskName;
 
     taskDISABLE_INTERRUPTS();
-    BEEP_ON; /* 立即长鸣告警，随后由 IWDG 超时复位恢复或供调试器定格排查 */
+    Buzzer_On(); /* 立即长鸣告警，随后由 IWDG 超时复位恢复或供调试器定格排查 */
     for (;;)
     {
     }
@@ -27,7 +27,7 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 void vApplicationMallocFailedHook(void)
 {
     taskDISABLE_INTERRUPTS();
-    BEEP_ON;
+    Buzzer_On();
     for (;;)
     {
     }

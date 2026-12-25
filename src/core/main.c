@@ -9,8 +9,11 @@
  *   5. 执行板级硬件上电初始化与外设自检（ALL_Init）
  *   6. 创建全部 FreeRTOS 队列与 5 个任务（App_TasksInit）并启动调度器
  ******************************************************************/
-#include "all_define.h"
+#include "stm32f10x.h"
 #include "app_tasks.h"
+#include "buzzer.h"
+#include "delay.h"
+#include "init.h"
 #include "stm32f10x_dbgmcu.h"
 
 int main(void)

@@ -6,7 +6,15 @@
  *   AHB  = 48MHz，APB2 = 48MHz，APB1 = 24MHz（TIM3CLK = 2 × APB1 = 48MHz）
  *   system_stm32f10x.c 已定义 SYSCLK_FREQ_48MHz，SystemCoreClock = 48MHz。
  ******************************************************************/
-#include "all_define.h"
+#include "stm32f10x.h"
+#include "init.h"
+#include "remote_types.h"
+#include "adc.h"
+#include "buzzer.h"
+#include "delay.h"
+#include "i2c.h"
+#include "nrf24l01.h"
+#include "remote.h"
 
 volatile uint32_t SysTick_count = 0u;
 volatile uint8_t g_boot_fault   = 0u;
@@ -66,7 +74,7 @@ void ALL_Init(void)
     IIC_Init();
 
     /* 3. NRF24L01+ 上电检测与 TX 模式配置 */
-    if (NRF24L01_init() != 0u)
+    if (NRF24L01_Init() != 0u)
     {
         g_boot_fault |= FAULT_NRF;
     }

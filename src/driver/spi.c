@@ -6,6 +6,7 @@
  * 注意：调度器启动后仅由 Task_RC_Tx 通过 NRF24L01 驱动调用，无并发冲突。
  ******************************************************************/
 #include "spi.h"
+#include "stm32f10x.h"
 
 #define SCK_H  (GPIOB->BSRR = GPIO_Pin_13)
 #define SCK_L  (GPIOB->BRR = GPIO_Pin_13)
@@ -35,10 +36,10 @@ void SPI_Config(void)
 }
 
 /* 全双工收发 1 字节（发送 byte 的同时返回从机移回的字节） */
-u8 SPI_RW(u8 byte)
+uint8_t SPI_RW(uint8_t byte)
 {
     uint8_t i;
-    u8 rx_val = 0x00u;
+    uint8_t rx_val = 0x00u;
 
     for (i = 0; i < 8; i++)
     {

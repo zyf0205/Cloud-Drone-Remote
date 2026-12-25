@@ -7,11 +7,11 @@
  *   - Task_Input 调用 RC_ToggleAux() / RC_AdjustTrim() 修改 AUX 与微调。
  *   - 内部通过极短的 FreeRTOS 临界区保护共享字段，避免多锁死锁与优先级反转。
  ******************************************************************/
-#ifndef _REMOTE_H
-#define _REMOTE_H
+#ifndef CLOUD_DRONE_REMOTE_STATE_H
+#define CLOUD_DRONE_REMOTE_STATE_H
 
 #include <stdint.h>
-#include "all_data.h"
+#include "remote_types.h"
 #include "adc.h"
 #include "rc_protocol.h"
 
@@ -27,4 +27,4 @@ extern uint16_t RC_ToggleAux(uint8_t aux_idx);
 extern uint8_t RC_AdjustTrim(uint8_t is_pitch, int16_t delta, rc_trim_t *out_snapshot);
 extern void RC_GetTrimSnapshot(rc_trim_t *out_snapshot);
 
-#endif /* _REMOTE_H */
+#endif /* CLOUD_DRONE_REMOTE_STATE_H */

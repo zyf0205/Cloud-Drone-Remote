@@ -46,8 +46,8 @@ void Task_RC_Tx(void *param)
         /* 2. NRF 无线发送与运行期超时自愈 */
         if ((g_boot_fault & FAULT_NRF) == 0u)
         {
-            u8 tx_ret = NRF24L01_TxPacket(tx_frame);
-            if (tx_ret == TX_OK)
+            uint8_t tx_ret = NRF24L01_TxPacket(tx_frame);
+            if (tx_ret == NRF24L01_TX_OK)
             {
                 g_tx_ok++;
                 error_cnt = 0u;
@@ -62,7 +62,7 @@ void Task_RC_Tx(void *param)
                     if (NRF24L01_Check() == 0u)
                     {
                         g_tx_recoveries++;
-                        TX_Mode(); /* 模块仍在位，重新下发 TX 配置尝试自愈 */
+                        NRF24L01_EnterTxMode(); /* 模块仍在位，重新下发 TX 配置尝试自愈 */
                     }
                     else
                     {

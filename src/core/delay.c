@@ -8,7 +8,7 @@
  ******************************************************************/
 #include "stm32f10x.h"
 #include "delay.h"
-#include "all_data.h"
+#include "remote_types.h"
 #include "tim.h"
 
 /* TIM3 更新中断：每 1ms 累加一次全局毫秒计数 */

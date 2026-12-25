@@ -5,8 +5,8 @@
  *   0x00 ~ 0x01 : Roll 微调值（int16_t，小端 2 字节）
  *   0x04 ~ 0x05 : Pitch 微调值（int16_t，小端 2 字节）
  ******************************************************************/
-#ifndef _AT24C02_H_
-#define _AT24C02_H_
+#ifndef CLOUD_DRONE_REMOTE_EEPROM_H
+#define CLOUD_DRONE_REMOTE_EEPROM_H
 
 #include <stdint.h>
 
@@ -17,4 +17,4 @@
 extern uint8_t EEPROM_ReadI16(uint8_t addr, int16_t *out_val);
 extern uint8_t EEPROM_WriteI16Raw(uint8_t addr, int16_t val);
 
-#endif /* _AT24C02_H_ */
+#endif /* CLOUD_DRONE_REMOTE_EEPROM_H */

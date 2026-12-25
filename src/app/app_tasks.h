@@ -11,14 +11,14 @@
  * 内存预算（8KB Heap）：
  *   5 业务任务 + Idle 任务 + 2 个队列总计约消耗 ~4.0KB（< 50% 配额）。
  ******************************************************************/
-#ifndef __APP_TASKS_H
-#define __APP_TASKS_H
+#ifndef CLOUD_DRONE_REMOTE_APP_TASKS_H
+#define CLOUD_DRONE_REMOTE_APP_TASKS_H
 
 #include <stdint.h>
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"
-#include "all_data.h"
+#include "remote_types.h"
 
 /* ---------------- 任务优先级规划（configMAX_PRIORITIES = 8，Idle = 0） ---------------- */
 #define TASK_PRIO_RC_TX   4u /* 最高业务优先级：保障 100Hz 无线链路确定性 */
@@ -92,4 +92,4 @@ extern void Task_Storage(void *param);
 extern void Task_Buzzer(void *param);
 extern void Task_Monitor(void *param);
 
-#endif /* __APP_TASKS_H */
+#endif /* CLOUD_DRONE_REMOTE_APP_TASKS_H */

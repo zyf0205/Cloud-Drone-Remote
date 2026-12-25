@@ -11,9 +11,31 @@
  * 所有权说明：
  *   调度器启动后仅由 Task_RC_Tx 独占访问，无需额外总线锁。
  ******************************************************************/
+#include "stm32f10x.h"
 #include "nrf24l01.h"
 #include "spi.h"
 #include "delay.h"
+
+#define NRF_ADDR_WIDTH   5u
+#define NRF_PAYLOAD_WIDTH 32u
+
+#define NRF_CMD_WRITE_REG 0x20u
+#define NRF_CMD_WRITE_TX  0xA0u
+#define NRF_CMD_FLUSH_TX  0xE1u
+
+#define NRF_REG_CONFIG    0x00u
+#define NRF_REG_EN_AA     0x01u
+#define NRF_REG_EN_RXADDR 0x02u
+#define NRF_REG_SETUP_RETR 0x04u
+#define NRF_REG_RF_CH     0x05u
+#define NRF_REG_RF_SETUP  0x06u
+#define NRF_REG_STATUS    0x07u
+#define NRF_REG_RX_ADDR_P0 0x0Au
+#define NRF_REG_TX_ADDR   0x10u
+
+#define NRF_STATUS_MAX_RT 0x10u
+#define NRF_TX_TIMEOUT    0xFEu
+#define NRF_TX_ERROR      0xFFu
 
 /* 等待单帧发送完成（IRQ 拉低）的软件超时上限 */
 #define NRF_TX_TIMEOUT_MS 5u
@@ -22,8 +44,8 @@
 #define NRF_INIT_RETRY_MS    50u
 
 /* 射频地址（与飞控端 RX_ADDR_P0 严格一致） */
-static const uint8_t TX_ADDRESS[TX_ADR_WIDTH] = {0xE1, 0xE2, 0xE3, 0xE4, 0xE5};
-static const uint8_t RX_ADDRESS[RX_ADR_WIDTH] = {0xE1, 0xE2, 0xE3, 0xE4, 0xE5};
+static const uint8_t s_tx_address[NRF_ADDR_WIDTH] = {0xE1, 0xE2, 0xE3, 0xE4, 0xE5};
+static const uint8_t s_rx_address[NRF_ADDR_WIDTH] = {0xE1, 0xE2, 0xE3, 0xE4, 0xE5};
 
 #define Set_NRF24L01_CSN  (GPIOB->BSRR = GPIO_Pin_12)
 #define Clr_NRF24L01_CSN  (GPIOB->BRR = GPIO_Pin_12)
@@ -32,7 +54,7 @@ static const uint8_t RX_ADDRESS[RX_ADR_WIDTH] = {0xE1, 0xE2, 0xE3, 0xE4, 0xE5};
 #define READ_NRF24L01_IRQ (GPIOA->IDR & GPIO_Pin_8)
 
 /* 初始化 NRF 控制引脚与底层软件 SPI */
-void NRF24L01_Configuration(void)
+static void nrf24l01_configure_pins(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure;
 
@@ -60,9 +82,9 @@ void NRF24L01_Configuration(void)
 }
 
 /* 写单个寄存器，返回当前 STATUS */
-u8 NRF24L01_Write_Reg(u8 regaddr, u8 data)
+static uint8_t nrf24l01_write_reg(uint8_t regaddr, uint8_t data)
 {
-    u8 status;
+    uint8_t status;
 
     Clr_NRF24L01_CSN;
     status = SPI_RW(regaddr);
@@ -72,9 +94,9 @@ u8 NRF24L01_Write_Reg(u8 regaddr, u8 data)
 }
 
 /* 读单个寄存器 */
-u8 NRF24L01_Read_Reg(u8 regaddr)
+static uint8_t nrf24l01_read_reg(uint8_t regaddr)
 {
-    u8 reg_val;
+    uint8_t reg_val;
 
     Clr_NRF24L01_CSN;
     SPI_RW(regaddr);
@@ -84,10 +106,10 @@ u8 NRF24L01_Read_Reg(u8 regaddr)
 }
 
 /* 连续读取寄存器/FIFO 定长数据 */
-u8 NRF24L01_Read_Buf(u8 regaddr, u8 *pBuf, u8 datalen)
+static uint8_t nrf24l01_read_buf(uint8_t regaddr, uint8_t *pBuf, uint8_t datalen)
 {
-    u8 status;
-    u8 i;
+    uint8_t status;
+    uint8_t i;
 
     Clr_NRF24L01_CSN;
     status = SPI_RW(regaddr);
@@ -100,10 +122,10 @@ u8 NRF24L01_Read_Buf(u8 regaddr, u8 *pBuf, u8 datalen)
 }
 
 /* 连续写入寄存器/FIFO 定长数据 */
-u8 NRF24L01_Write_Buf(u8 regaddr, const u8 *pBuf, u8 datalen)
+static uint8_t nrf24l01_write_buf(uint8_t regaddr, const uint8_t *pBuf, uint8_t datalen)
 {
-    u8 status;
-    u8 i;
+    uint8_t status;
+    uint8_t i;
 
     Clr_NRF24L01_CSN;
     status = SPI_RW(regaddr);
@@ -116,15 +138,15 @@ u8 NRF24L01_Write_Buf(u8 regaddr, const u8 *pBuf, u8 datalen)
 }
 
 /* 检测 NRF24L01+ 是否在位：向 TX_ADDR 写 5 字节 0xA5 并读回比对 */
-u8 NRF24L01_Check(void)
+uint8_t NRF24L01_Check(void)
 {
-    static const u8 pattern[TX_ADR_WIDTH] = {0xA5u, 0xA5u, 0xA5u, 0xA5u, 0xA5u};
-    u8 readback[TX_ADR_WIDTH];
-    u8 i;
+    static const uint8_t pattern[NRF_ADDR_WIDTH] = {0xA5u, 0xA5u, 0xA5u, 0xA5u, 0xA5u};
+    uint8_t readback[NRF_ADDR_WIDTH];
+    uint8_t i;
 
-    NRF24L01_Write_Buf(SPI_WRITE_REG + TX_ADDR, pattern, TX_ADR_WIDTH);
-    NRF24L01_Read_Buf(TX_ADDR, readback, TX_ADR_WIDTH);
-    for (i = 0; i < TX_ADR_WIDTH; i++)
+    nrf24l01_write_buf(NRF_CMD_WRITE_REG + NRF_REG_TX_ADDR, pattern, NRF_ADDR_WIDTH);
+    nrf24l01_read_buf(NRF_REG_TX_ADDR, readback, NRF_ADDR_WIDTH);
+    for (i = 0; i < NRF_ADDR_WIDTH; i++)
     {
         if (readback[i] != 0xA5u)
             return 1u; /* 不在位或 SPI 异常 */
@@ -133,20 +155,20 @@ u8 NRF24L01_Check(void)
 }
 
 /* 配置为单向 TX 模式（1Mbps / 0dBm / RF_CH=1 / 无自动应答 / CRC16） */
-void TX_Mode(void)
+void NRF24L01_EnterTxMode(void)
 {
     Clr_NRF24L01_CE;
-    NRF24L01_Write_Buf(SPI_WRITE_REG + TX_ADDR, TX_ADDRESS, TX_ADR_WIDTH);
-    NRF24L01_Write_Buf(SPI_WRITE_REG + RX_ADDR_P0, RX_ADDRESS, RX_ADR_WIDTH);
+    nrf24l01_write_buf(NRF_CMD_WRITE_REG + NRF_REG_TX_ADDR, s_tx_address, NRF_ADDR_WIDTH);
+    nrf24l01_write_buf(NRF_CMD_WRITE_REG + NRF_REG_RX_ADDR_P0, s_rx_address, NRF_ADDR_WIDTH);
 
-    NRF24L01_Write_Reg(SPI_WRITE_REG + EN_AA, 0x00u);      /* 禁用自动应答（单向链路） */
-    NRF24L01_Write_Reg(SPI_WRITE_REG + EN_RXADDR, 0x01u);  /* 使能通道 0 地址 */
-    NRF24L01_Write_Reg(SPI_WRITE_REG + SETUP_RETR, 0x1Au); /* 保留与原版一致配置 */
-    NRF24L01_Write_Reg(SPI_WRITE_REG + RF_CH, 1u);         /* RF 频道 1 */
-    NRF24L01_Write_Reg(SPI_WRITE_REG + RF_SETUP, 0x07u);   /* 1Mbps, 0dBm */
-    NRF24L01_Write_Reg(SPI_WRITE_REG + NCONFIG, 0x0Eu);    /* PWR_UP, CRC16, PRIM_TX */
-    NRF24L01_Write_Reg(FLUSH_TX, 0xFFu);                   /* 清空残留 TX FIFO */
-    NRF24L01_Write_Reg(SPI_WRITE_REG + STATUS, 0x70u);     /* 清除挂起中断位 */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_EN_AA, 0x00u);      /* 禁止自动应答（单向链路） */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_EN_RXADDR, 0x01u);  /* 使能通道 0 */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_SETUP_RETR, 0x1Au); /* 保留原配置 */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_RF_CH, 1u);         /* RF 频道 1 */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_RF_SETUP, 0x07u);   /* 1Mbps, 0dBm */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_CONFIG, 0x0Eu);     /* PWR_UP, CRC16, PRIM_TX */
+    nrf24l01_write_reg(NRF_CMD_FLUSH_TX, 0xFFu);                       /* 清空残留 TX FIFO */
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_STATUS, 0x70u);     /* 清除挂起中断位 */
     Set_NRF24L01_CE;
 }
 
@@ -155,13 +177,13 @@ void TX_Mode(void)
  *   写 TX FIFO → 拉高 CE 触发发射 → 等待 IRQ 拉低（最多 NRF_TX_TIMEOUT_MS）
  *   超时时自动拉低 CE、清空 TX FIFO 并清除状态位，防止任务死等卡死。
  */
-u8 NRF24L01_TxPacket(const u8 *txbuf)
+uint8_t NRF24L01_TxPacket(const uint8_t *txbuf)
 {
-    u8 state;
+    uint8_t state;
     uint32_t start_ms;
 
     Clr_NRF24L01_CE;
-    NRF24L01_Write_Buf(WR_TX_PLOAD, txbuf, TX_PLOAD_WIDTH);
+    nrf24l01_write_buf(NRF_CMD_WRITE_TX, txbuf, NRF_PAYLOAD_WIDTH);
     Set_NRF24L01_CE;
 
     start_ms = get_ms_tick();
@@ -170,34 +192,34 @@ u8 NRF24L01_TxPacket(const u8 *txbuf)
         if ((uint32_t)(get_ms_tick() - start_ms) >= NRF_TX_TIMEOUT_MS)
         {
             Clr_NRF24L01_CE;
-            NRF24L01_Write_Reg(FLUSH_TX, 0xFFu);
-            NRF24L01_Write_Reg(SPI_WRITE_REG + STATUS, 0x70u);
+            nrf24l01_write_reg(NRF_CMD_FLUSH_TX, 0xFFu);
+            nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_STATUS, 0x70u);
             return NRF_TX_TIMEOUT;
         }
     }
 
     Clr_NRF24L01_CE;
-    state = NRF24L01_Read_Reg(STATUS);
-    NRF24L01_Write_Reg(SPI_WRITE_REG + STATUS, state); /* 清除 TX_DS / MAX_RT */
+    state = nrf24l01_read_reg(NRF_REG_STATUS);
+    nrf24l01_write_reg(NRF_CMD_WRITE_REG + NRF_REG_STATUS, state); /* 清除 TX_DS / MAX_RT */
 
-    if (state & MAX_TX)
+    if (state & NRF_STATUS_MAX_RT)
     {
-        NRF24L01_Write_Reg(FLUSH_TX, 0xFFu);
-        return MAX_TX;
+        nrf24l01_write_reg(NRF_CMD_FLUSH_TX, 0xFFu);
+        return NRF_STATUS_MAX_RT;
     }
-    if (state & TX_OK)
+    if (state & NRF24L01_TX_OK)
     {
-        return TX_OK;
+        return NRF24L01_TX_OK;
     }
-    return NRF_TX_ERR;
+    return NRF_TX_ERROR;
 }
 
 /* 上电初始化：IO → 带超时重试的在位检测 → 配置 TX 模式（0=正常，1=失败） */
-u8 NRF24L01_init(void)
+uint8_t NRF24L01_Init(void)
 {
-    u8 retry = NRF_INIT_RETRY_MAX;
+    uint8_t retry = NRF_INIT_RETRY_MAX;
 
-    NRF24L01_Configuration();
+    nrf24l01_configure_pins();
     while (retry > 0u)
     {
         if (NRF24L01_Check() == 0u)
@@ -209,6 +231,6 @@ u8 NRF24L01_init(void)
     if (retry == 0u)
         return 1u;
 
-    TX_Mode();
+    NRF24L01_EnterTxMode();
     return 0u;
 }

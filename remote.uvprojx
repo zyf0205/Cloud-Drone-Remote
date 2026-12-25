@@ -365,7 +365,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,STM32F10X_MD</Define>
               <Undefine></Undefine>
-              <IncludePath>.\src\core;.\src\StartUp;.\src\Lib\inc;.\src\Lib\src;.\src\driver;.\src\bsp;.\src\control;.\src\app;.\src\include;.\src\FreeRTOS\include;.\src\FreeRTOS;.\src\FreeRTOS\portable\RVDS\ARM_CM3</IncludePath>
+              <IncludePath>.\src\core;.\src\StartUp;.\src\Lib\inc;.\src\driver;.\src\bsp;.\src\control;.\src\app;.\src\include;.\src\FreeRTOS\include;.\src\FreeRTOS;.\src\FreeRTOS\portable\RVDS\ARM_CM3</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -448,15 +448,15 @@
               <FileType>1</FileType>
               <FilePath>.\src\core\delay.c</FilePath>
             </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>include</GroupName>
+          <Files>
             <File>
-              <FileName>all_data.h</FileName>
+              <FileName>remote_types.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\src\include\all_data.h</FilePath>
-            </File>
-            <File>
-              <FileName>all_define.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\src\include\all_define.h</FilePath>
+              <FilePath>.\src\include\remote_types.h</FilePath>
             </File>
           </Files>
         </Group>

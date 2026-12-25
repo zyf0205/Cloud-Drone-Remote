@@ -7,14 +7,14 @@
  *
  * 工作方式：
  *   ADC1 连续扫描 4 通道，DMA1_Channel1 循环将转换结果写入
- *   ADC_ConvertedValue[4]，CPU 无需轮询等待转换完成。
+ *   s_adc_values[4]，CPU 无需轮询等待转换完成。
  ******************************************************************/
 #include "stm32f10x.h"
 #include "adc.h"
 
 #define ADC1_DR_Address ((u32)0x40012400 + 0x4c)
 
-__IO uint16_t ADC_ConvertedValue[ADC_CH_COUNT];
+static volatile uint16_t s_adc_values[ADC_CH_COUNT];
 
 /* 配置 PA0~PA3 为模拟输入，并打开 DMA1 / ADC1 / GPIOA 时钟 */
 void ADC1_GPIO_Config(void)
@@ -35,10 +35,10 @@ void ADC1_Mode_Config(void)
     DMA_InitTypeDef DMA_InitStructure;
     ADC_InitTypeDef ADC_InitStructure;
 
-    /* 1. 配置 DMA1_Channel1：外设 ADC1->DR → 内存 ADC_ConvertedValue[4] */
+    /* 1. 配置 DMA1_Channel1：外设 ADC1->DR → 内存 s_adc_values[4] */
     DMA_DeInit(DMA1_Channel1);
     DMA_InitStructure.DMA_PeripheralBaseAddr = ADC1_DR_Address;
-    DMA_InitStructure.DMA_MemoryBaseAddr     = (u32)&ADC_ConvertedValue[0];
+    DMA_InitStructure.DMA_MemoryBaseAddr     = (u32)&s_adc_values[0];
     DMA_InitStructure.DMA_DIR                = DMA_DIR_PeripheralSRC;
     DMA_InitStructure.DMA_BufferSize         = ADC_CH_COUNT;
     DMA_InitStructure.DMA_PeripheralInc      = DMA_PeripheralInc_Disable; /* 外设地址固定 */
@@ -92,6 +92,6 @@ void ADC1_ReadSnapshot(uint16_t out[ADC_CH_COUNT])
 
     for (i = 0; i < ADC_CH_COUNT; i++)
     {
-        out[i] = ADC_ConvertedValue[i];
+        out[i] = s_adc_values[i];
     }
 }
