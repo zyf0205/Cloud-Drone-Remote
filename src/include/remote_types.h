@@ -10,7 +10,7 @@
 #include <stdint.h>
 
 /* 硬件毫秒计数器（由 TIM3 1kHz 更新中断累加，调度器启动前后均可用） */
-extern volatile uint32_t SysTick_count;
+extern volatile uint32_t g_hw_ms_tick;
 
 /* 遥控 8 通道数据（量程 1000~2000，中位 1500） */
 typedef struct

@@ -17,9 +17,9 @@ virtualFolder:
       folders: []
     - name: Core
       files:
-        - path: src/core/main.c
-        - path: src/core/init.c
-        - path: src/core/delay.c
+        - path: src/main.c
+        - path: src/app/init.c
+        - path: src/driver/delay.c
       folders: []
     - name: LIB
       files:
@@ -81,16 +81,16 @@ targets:
         - USE_STDPERIPH_DRIVER
         - STM32F10X_MD
       incList:
-        - src/core
-        - src/StartUp
-        - src/Lib/inc
+        - src
+        - src/include
         - src/driver
         - src/bsp
         - src/control
         - src/app
-        - src/include
-        - src/FreeRTOS/include
+        - src/StartUp
+        - src/Lib/inc
         - src/FreeRTOS
+        - src/FreeRTOS/include
         - src/FreeRTOS/portable/RVDS/ARM_CM3
       libList: []
     excludeList: []

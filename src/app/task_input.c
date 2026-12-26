@@ -48,22 +48,22 @@ void Task_Input(void *param)
         switch (evt)
         {
             case KEY_EVT_AUX1:
-                (void)RC_ToggleAux(RC_AUX_IDX_1);
+                RC_ToggleAux(RC_AUX_IDX_1);
                 App_PostBuzzerEvent(BEEP_EVT_KEY_CLICK);
                 break;
 
             case KEY_EVT_AUX2:
-                (void)RC_ToggleAux(RC_AUX_IDX_2);
+                RC_ToggleAux(RC_AUX_IDX_2);
                 App_PostBuzzerEvent(BEEP_EVT_KEY_CLICK);
                 break;
 
             case KEY_EVT_AUX3:
-                (void)RC_ToggleAux(RC_AUX_IDX_3);
+                RC_ToggleAux(RC_AUX_IDX_3);
                 App_PostBuzzerEvent(BEEP_EVT_KEY_CLICK);
                 break;
 
             case KEY_EVT_AUX4:
-                (void)RC_ToggleAux(RC_AUX_IDX_4);
+                RC_ToggleAux(RC_AUX_IDX_4);
                 App_PostBuzzerEvent(BEEP_EVT_KEY_CLICK);
                 break;
 

@@ -29,7 +29,7 @@ static rc_lpf_t s_lpf_pitch;
 static rc_lpf_t s_lpf_thr;
 static rc_lpf_t s_lpf_yaw;
 
-/* 上电只读，不再每次重启都擦写测试地址。任一轴通信失败时整组重试。 */
+/* 上电加载微调值，任一轴通信失败时整组重试；非法值归零。 */
 static void load_trim(void)
 {
     uint8_t attempt;
@@ -111,36 +111,24 @@ void RC_UpdateSticksAndBuildFrame(const uint16_t adc_raw[ADC_CH_COUNT], uint8_t 
     RC_FramePack(tx_frame, &ch_snap);
 }
 
-/* 线程安全翻转指定 AUX 开关（1000 ↔ 2000），返回翻转后的新值（由 Task_Input 调用） */
-uint16_t RC_ToggleAux(uint8_t aux_idx)
+/* 线程安全翻转指定 AUX 开关（1000 ↔ 2000），由 Task_Input 调用 */
+void RC_ToggleAux(uint8_t aux_idx)
 {
-    uint16_t next_val = RC_CH_MIN;
+    volatile uint16_t *ch = NULL;
 
-    taskENTER_CRITICAL();
     switch (aux_idx)
     {
-        case RC_AUX_IDX_1:
-            Remote.AUX1 = (Remote.AUX1 == RC_CH_MIN) ? RC_CH_MAX : RC_CH_MIN;
-            next_val    = Remote.AUX1;
-            break;
-        case RC_AUX_IDX_2:
-            Remote.AUX2 = (Remote.AUX2 == RC_CH_MIN) ? RC_CH_MAX : RC_CH_MIN;
-            next_val    = Remote.AUX2;
-            break;
-        case RC_AUX_IDX_3:
-            Remote.AUX3 = (Remote.AUX3 == RC_CH_MIN) ? RC_CH_MAX : RC_CH_MIN;
-            next_val    = Remote.AUX3;
-            break;
-        case RC_AUX_IDX_4:
-            Remote.AUX4 = (Remote.AUX4 == RC_CH_MIN) ? RC_CH_MAX : RC_CH_MIN;
-            next_val    = Remote.AUX4;
-            break;
-        default:
-            break;
+        case RC_AUX_IDX_1: ch = &Remote.AUX1; break;
+        case RC_AUX_IDX_2: ch = &Remote.AUX2; break;
+        case RC_AUX_IDX_3: ch = &Remote.AUX3; break;
+        case RC_AUX_IDX_4: ch = &Remote.AUX4; break;
+        default: break;
     }
-    taskEXIT_CRITICAL();
+    if (ch == NULL) return;
 
-    return next_val;
+    taskENTER_CRITICAL();
+    *ch = (*ch == RC_CH_MIN) ? RC_CH_MAX : RC_CH_MIN;
+    taskEXIT_CRITICAL();
 }
 
 /*

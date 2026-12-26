@@ -17,7 +17,7 @@ static void frame_put_be16(uint8_t *buf, uint8_t pos, uint16_t v)
 }
 
 /* 将有符号计算结果钳位到合法遥控量程 [RC_CH_MIN, RC_CH_MAX] */
-uint16_t RC_ClampChannel(int32_t value)
+static uint16_t RC_ClampChannel(int32_t value)
 {
     if (value < (int32_t)RC_CH_MIN)
         return RC_CH_MIN;

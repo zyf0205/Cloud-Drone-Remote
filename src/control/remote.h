@@ -23,7 +23,7 @@
 
 extern void RC_INIT(void);
 extern void RC_UpdateSticksAndBuildFrame(const uint16_t adc_raw[ADC_CH_COUNT], uint8_t tx_frame[RC_FRAME_LEN]);
-extern uint16_t RC_ToggleAux(uint8_t aux_idx);
+extern void RC_ToggleAux(uint8_t aux_idx);
 extern uint8_t RC_AdjustTrim(uint8_t is_pitch, int16_t delta, rc_trim_t *out_snapshot);
 extern void RC_GetTrimSnapshot(rc_trim_t *out_snapshot);
 

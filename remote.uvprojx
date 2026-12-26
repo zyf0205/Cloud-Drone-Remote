@@ -35,7 +35,7 @@
           <bCustSvd>0</bCustSvd>
           <UseEnv>0</UseEnv>
           <BinPath></BinPath>
-          <IncludePath></IncludePath>
+          <IncludePath>.\src;.\src\include;.\src\driver;.\src\bsp;.\src\control;.\src\app;.\src\StartUp;.\src\Lib\inc;.\src\FreeRTOS;.\src\FreeRTOS\include;.\src\FreeRTOS\portable\RVDS\ARM_CM3;</IncludePath>
           <LibPath></LibPath>
           <RegisterFilePath></RegisterFilePath>
           <DBRegisterFilePath></DBRegisterFilePath>
@@ -365,7 +365,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER,STM32F10X_MD</Define>
               <Undefine></Undefine>
-              <IncludePath>.\src\core;.\src\StartUp;.\src\Lib\inc;.\src\driver;.\src\bsp;.\src\control;.\src\app;.\src\include;.\src\FreeRTOS\include;.\src\FreeRTOS;.\src\FreeRTOS\portable\RVDS\ARM_CM3</IncludePath>
+              <IncludePath>.\src;.\src\include;.\src\driver;.\src\bsp;.\src\control;.\src\app;.\src\StartUp;.\src\Lib\inc;.\src\FreeRTOS;.\src\FreeRTOS\include;.\src\FreeRTOS\portable\RVDS\ARM_CM3;</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -436,23 +436,8 @@
             <File>
               <FileName>main.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\src\core\main.c</FilePath>
+              <FilePath>.\src\main.c</FilePath>
             </File>
-            <File>
-              <FileName>init.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\src\core\init.c</FilePath>
-            </File>
-            <File>
-              <FileName>delay.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\src\core\delay.c</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
-          <GroupName>include</GroupName>
-          <Files>
             <File>
               <FileName>remote_types.h</FileName>
               <FileType>5</FileType>
@@ -533,6 +518,11 @@
               <FileType>1</FileType>
               <FilePath>.\src\driver\tim.c</FilePath>
             </File>
+            <File>
+              <FileName>delay.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\src\driver\delay.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -612,6 +602,11 @@
               <FileName>freertos_hooks.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\src\app\freertos_hooks.c</FilePath>
+            </File>
+            <File>
+              <FileName>init.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\src\app\init.c</FilePath>
             </File>
           </Files>
         </Group>

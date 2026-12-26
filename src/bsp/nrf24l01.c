@@ -5,7 +5,7 @@
  *   控制脚：CE = PA11，CSN = PB12，IRQ = PA8（低电平有效）
  *   软件SPI：PB13 = SCK，PB14 = MISO，PB15 = MOSI
  *
- * 与飞控端对接参数（必须两端严格一致，详见 docs/01_硬件与引脚.md）：
+ * 与飞控端对接参数（必须两端严格一致，帧格式见 README）：
  *   RF_CH = 1、地址 {0xE1,0xE2,0xE3,0xE4,0xE5}、32B 载荷、无 ACK、1Mbps / 0dBm
  *
  * 所有权说明：

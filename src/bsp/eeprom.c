@@ -22,7 +22,7 @@ uint8_t EEPROM_ReadI16(uint8_t addr, int16_t *out_val)
     if (IIC_Read_Bytes(AT24C02_ADDR, addr, buf, 2u) != 0)
         return EEPROM_ERR;
 
-    /* 小端还原，与旧版 (uint8_t *)&data 在 Cortex-M3 上的字节序完全一致 */
+    /* 按小端序还原 2 字节微调值 */
     *out_val = (int16_t)((uint16_t)buf[0] | ((uint16_t)buf[1] << 8));
     return EEPROM_OK;
 }

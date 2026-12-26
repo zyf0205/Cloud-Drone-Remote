@@ -1,14 +1,12 @@
-/*******************************************************************
- * 遥控通信协议与摇杆滤波纯算法模块头文件
+/*
+ * 遥控通信协议与摇杆滤波纯算法模块
  *
- * 设计特点：
- *   本模块不依赖任何 STM32 外设或 FreeRTOS 接口，只处理纯数学与字节流，
- *   既便于阅读协议规范，也可直接在主机端用标准 C 编译器运行单元测试。
+ * 本模块不依赖 STM32 外设或 FreeRTOS 接口，只处理通道映射与字节流。
  *
- * 与飞控端（Cloud-Drone）对接契约（严禁单方面改动）：
+ * 与飞控端（Cloud-Drone）对接契约：
  *   帧长 32 字节：[0xAA, 0xAF, 0x03, 0x1B] + 8 通道大端(4..19)
  *                 + 保留零(20..30) + 前 31 字节求和校验(31)
- ******************************************************************/
+ */
 #ifndef CLOUD_DRONE_REMOTE_RC_PROTOCOL_H
 #define CLOUD_DRONE_REMOTE_RC_PROTOCOL_H
 
@@ -19,7 +17,7 @@
 #define RC_CH_MIN       1000u /* 通道输出下限 */
 #define RC_CH_MAX       2000u /* 通道输出上限 */
 #define RC_STICK_SCALE  0.25f /* Roll/Pitch/Yaw 映射系数：ADC(0~4095) → 1000~2023 */
-#define RC_THR_SCALE    0.20f /* 沿用 V1 映射，ADC 满量程 4095 对应 1819 */
+#define RC_THR_SCALE    0.20f /* 油门映射系数：ADC 满量程 4095 对应 1819，避免误入定高爬升区 */
 #define RC_LPF_ALPHA    0.25f /* 一阶低通滤波系数：0.25 × 新值 + 0.75 × 上次值 */
 
 /* ---------------- 微调参数约束 ---------------- */
@@ -41,7 +39,6 @@ typedef struct
     uint8_t initialized;
 } rc_lpf_t;
 
-extern uint16_t RC_ClampChannel(int32_t value);
 extern void RC_LpfReset(rc_lpf_t *lpf);
 extern uint16_t RC_StickFilterStep(uint16_t adc_raw, float scale, int16_t trim, rc_lpf_t *lpf);
 extern uint8_t RC_TrimIsValid(int16_t trim);
