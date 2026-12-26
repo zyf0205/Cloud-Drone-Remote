@@ -8,20 +8,16 @@ virtualFolder:
   name: <virtual_root>
   files: []
   folders:
-    - name: StartUp
+    - name: core
       files:
         - path: src/StartUp/core_cm3.c
-        - path: src/StartUp/stm32f10x_it.c
         - path: src/StartUp/system_stm32f10x.c
         - path: src/StartUp/startup_stm32f10x_md.s
-      folders: []
-    - name: Core
-      files:
+        - path: src/StartUp/stm32f10x_it.c
         - path: src/main.c
-        - path: src/app/init.c
-        - path: src/driver/delay.c
+        - path: src/include/remote_types.h
       folders: []
-    - name: LIB
+    - name: library
       files:
         - path: src/Lib/src/misc.c
         - path: src/Lib/src/stm32f10x_adc.c
@@ -33,26 +29,27 @@ virtualFolder:
         - path: src/Lib/src/stm32f10x_rcc.c
         - path: src/Lib/src/stm32f10x_tim.c
       folders: []
-    - name: Driver
+    - name: driver
       files:
         - path: src/driver/adc.c
         - path: src/driver/i2c.c
         - path: src/driver/spi.c
         - path: src/driver/tim.c
+        - path: src/driver/delay.c
       folders: []
-    - name: BSP
+    - name: bsp
       files:
         - path: src/bsp/nrf24l01.c
         - path: src/bsp/eeprom.c
         - path: src/bsp/buzzer.c
         - path: src/bsp/key.c
       folders: []
-    - name: Control
+    - name: control
       files:
         - path: src/control/rc_protocol.c
         - path: src/control/remote.c
       folders: []
-    - name: App
+    - name: app
       files:
         - path: src/app/app_tasks.c
         - path: src/app/task_rc.c
@@ -61,6 +58,7 @@ virtualFolder:
         - path: src/app/task_buzzer.c
         - path: src/app/task_monitor.c
         - path: src/app/freertos_hooks.c
+        - path: src/app/init.c
       folders: []
     - name: FreeRTOS
       files:
